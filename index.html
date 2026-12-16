@@ -189,11 +189,19 @@ main{position:relative;margin-top:-14px!important;background:var(--bg);border-ra
 .bgp{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}.bgp button,.bgp label{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;margin:0;cursor:pointer}
 .bgp i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.bgp .on{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 14%,transparent)}
 .bgp label input{width:30px;height:30px;padding:0;border:0;border-radius:50%;margin:0}
+
+/* ikonlar */
+.ico{width:22px;height:22px;display:block}
+nav.tabs button span{height:26px}nav.tabs button.on .ico{stroke-width:2.1}
+nav.tabs button.on span{color:var(--acc)}
+header button{display:inline-flex;align-items:center;gap:6px}header button .ico{width:18px;height:18px}
+@media(min-width:1000px){nav.tabs .ico{width:18px;height:18px}nav.tabs button.on span{color:#fff}}
+@media(max-width:420px){#bOut span{display:none}}
 </style></head><body>
 
 <div id="login" hidden></div>
 <div id="app" hidden>
-  <header><span onclick="goHome()" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer" title="Ana sayfa"><img id="hLogo" alt="" hidden><b id="hName"></b></span><button onclick="refresh()" title="Yenile">⟳</button><button onclick="logout()">Çıkış</button></header>
+  <header><span onclick="goHome()" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer" title="Ana sayfa"><img id="hLogo" alt="" hidden><b id="hName"></b></span><button onclick="refresh()" title="Yenile" id="bRef"></button><button onclick="logout()" id="bOut"></button></header>
   <nav class="tabs" id="tabs"></nav>
   <section id="hero"></section>
   <main id="main"></main>
@@ -232,6 +240,7 @@ const DEF = {
     ['Pembe', '#f48fb1', 'Pink', 'розовый', 'وردي'], ['Gri', '#9e9e9e', 'Grey', 'серый', 'رمادي'], ['Bej', '#d8c3a5', 'Beige', 'бежевый', 'بيج'],
     ['Bordo', '#7b1e2b', 'Burgundy', 'бордовый', 'خمري'], ['Mor', '#6a1b9a', 'Purple', 'фиолетовый', 'بنفسجي'], ['Turuncu', '#ef6c00', 'Orange', 'оранжевый', 'برتقالي']],
   lowStock: 5,
+  iconMode: 'line',
   icons: { sorgu: ['🔎', 'Sorgula', ''], ekle: ['➕', 'Ürün Ekle', ''], satis: ['🧾', 'Satış', ''], ig: ['📸', 'Instagram', ''], ayar: ['⚙️', 'Ayarlar', ''] },
   ig: {
     bg: '#f4f2ee', pbg: '#dccbb2', logo: '', showLogo: true, showCode: true, contact: 'WhatsApp: +90 ...',
@@ -327,10 +336,20 @@ async function logout() { await sb.auth.signOut(); ME = null; P = []; SALES = []
 
 // ================= Uygulama iskeleti =================
 let tab = 'sorgu';
+const SVG = (p) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICO = {
+  sorgu: SVG('<path d="M3 7.5 10.5 3.5l7.5 4v3"/><path d="M3 7.5v9l7.5 4"/><path d="M3 7.5l7.5 4 7.5-4"/><path d="M10.5 11.5v9"/><circle cx="17" cy="16.5" r="3.2"/><path d="m19.4 18.9 2.1 2.1"/>'),
+  ekle: SVG('<path d="M12 3.5 4 7.5v9l8 4 8-4v-9z"/><path d="M4 7.5l8 4 8-4"/><path d="M12 11.5v9"/><path d="M16 4.5v5M13.5 7h5" stroke-width="2"/>'),
+  satis: SVG('<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>'),
+  ig: SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>'),
+  ayar: SVG('<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>'),
+  yenile: SVG('<path d="M20 11.5A8 8 0 0 0 6.3 6.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/>'),
+  cikis: SVG('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16.5 5.5 12 10 7.5"/><path d="M5.5 12H16"/>'),
+};
 const TABS = { sorgu: 1, ekle: 1, satis: 1, ig: 1, ayar: 1 };
-const tabIco = k => { const x = (S.icons && S.icons[k]) || DEF.icons[k]; return [x[2] ? `<img src="${x[2]}" alt="" style="width:24px;height:24px;object-fit:contain">` : esc(x[0] || DEF.icons[k][0]), esc(x[1] || DEF.icons[k][1])]; };
+const tabIco = k => { const x = (S.icons && S.icons[k]) || DEF.icons[k], m = S.iconMode || 'line'; return [m === 'line' ? ICO[k] : m === 'custom' && x[2] ? `<img src="${x[2]}" alt="" style="width:24px;height:24px;object-fit:contain">` : esc(x[0] || DEF.icons[k][0]), esc(x[1] || DEF.icons[k][1])]; };
 function goHome() { if (!ME) return; F.code = ''; F.type = ''; F.color = ''; F.size = ''; F.stock = ''; closeModal && $('#mdl') && closeModal(); go('sorgu'); }
-function startApp() { $('#login').hidden = true; $('#app').hidden = false; applyTheme(); render(); }
+function startApp() { $('#bRef').innerHTML = ICO.yenile; $('#bOut').innerHTML = ICO.cikis + '<span>Çıkış</span>'; $('#login').hidden = true; $('#app').hidden = false; applyTheme(); render(); }
 function render() {
   $('#tabs').innerHTML = Object.keys(TABS).map(k => { const [i, t] = tabIco(k); return `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`; }).join('');
   document.body.dataset.tab = tab; heroView();
@@ -708,7 +727,7 @@ function vAyar() {
   const I = (l, path, multi) => `<label>${l}${multi ? `<textarea oninput="put('${path}',this.value)">${esc(get(path))}</textarea>` : `<input value="${esc(get(path))}" oninput="put('${path}',this.value);applyTheme()">`}</label>`;
   const K = (l, path) => `<label class="col"><span>${l}</span><input type="checkbox" style="width:22px;height:22px" ${get(path) ? 'checked' : ''} onchange="put('${path}',this.checked)"></label>`;
   if (setTab === 'marka') o = I('Firma / uygulama adı', 'brand.name') + imgField('Logo', 'brand.logo') + C('Ana renk (üst çubuk, düğmeler)', 'brand.pri') + C('Vurgu rengi', 'brand.acc') + C('Arka plan', 'brand.bg') + `<button class="btn sm" onclick="Object.assign(S.brand,{pri:DEF.brand.pri,acc:DEF.brand.acc,bg:DEF.brand.bg});saveS();applyTheme();vAyar()">Renkleri sıfırla</button>`;
-  if (setTab === 'ikon') o = `<div class="hint" style="margin-bottom:10px">Alt menüdeki ikonlar ve yazılar. İkon kutusuna emoji ya da kısa bir yazı koyabilirsin, istersen resim de yükleyebilirsin (resim varsa emoji yerine o görünür).</div>` + Object.keys(TABS).map(k => { const x = S.icons[k]; return `<div class="li" style="align-items:center"><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${tabIco(k)[0]}</span>
+  if (setTab === 'ikon') o = `<h4>İkon tarzı</h4><div class="seg">${[['line', 'Çizgi ikonlar'], ['emoji', 'Emoji'], ['custom', 'Kendi resimlerim']].map(([v, t]) => `<button class="${(S.iconMode || 'line') === v ? 'on' : ''}" onclick="S.iconMode='${v}';saveS();render()">${t}</button>`).join('')}</div><div class="hint" style="margin-bottom:10px">Menüdeki yazılar. İkon kutusuna emoji ya da kısa bir yazı koyabilirsin, istersen resim de yükleyebilirsin (resim varsa emoji yerine o görünür).</div>` + Object.keys(TABS).map(k => { const x = S.icons[k]; return `<div class="li" style="align-items:center"><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${tabIco(k)[0]}</span>
    <input value="${esc(x[0])}" style="width:70px;flex:none;text-align:center;font-size:20px" title="Emoji" onchange="S.icons.${k}[0]=this.value.trim()||DEF.icons.${k}[0];saveS();render()"><input value="${esc(x[1])}" title="Yazı" onchange="S.icons.${k}[1]=this.value.trim()||DEF.icons.${k}[1];saveS();render()">
    <label class="btn sm" style="flex:none;margin:0;color:var(--ink)">🖼<input type="file" accept="image/*" hidden onchange="setIcoImg('${k}',this)"></label>${x[2] ? `<button class="btn sm d" title="Resmi kaldır" onclick="S.icons.${k}[2]='';saveS();render()">✕</button>` : ''}</div>`; }).join('') + `<button class="btn sm" style="margin-top:10px" onclick="S.icons=clone(DEF.icons);saveS();render()">İkonları sıfırla</button><div class="hint" style="margin-top:12px">Telefon ana ekranındaki uygulama simgesi ayrıdır: repodaki icon-192.png ve icon-512.png dosyalarını değiştirerek güncellenir.</div>`;
   if (setTab === 'giris') o = I('Başlık', 'login.title') + I('Alt yazı', 'login.sub') + imgField('Arka plan görseli', 'login.bgImg') + `<label>Arka planı karart: ${S.login.dim}%<input type="range" min="0" max="85" value="${S.login.dim}" onchange="put('login.dim',+this.value);vAyar()"></label>` + K('Logoyu göster', 'login.showLogo') + `<button class="btn" onclick="previewLogin()">👁 Önizle</button>`;
@@ -722,7 +741,7 @@ function vAyar() {
    <div class="bar"><button class="btn p" onclick="exportAll()">💾 Yedeği indir</button><label class="btn" style="color:var(--ink)">📂 Yedekten yükle<input type="file" accept=".json,application/json" hidden onchange="importAll(this)"></label><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button><button class="btn" onclick="exportSales()">⬇️ Satışlar (Excel)</button></div>
    <h4>Eski kayıtları aktar</h4><div class="hint" style="margin-bottom:8px">v0.2'de bu cihaza girilen ürün, fotoğraf, stok geçmişi ve satışları veritabanına taşır. Her cihazda bir kez basman yeter.</div><button class="btn a" onclick="migrateLocal()">⬆️ Bu cihazdaki eski verileri veritabanına aktar</button>`;
   if (setTab === 'hesap') o = `<div class="hint">Giriş: <b>${esc(ME.u)}</b> · ${esc(ME.email)}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button></div>`;
-  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.5 · Byctech</div>`;
+  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.5.7 · Byctech</div>`;
 }
 function get(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
 function put(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; saveS(); }
