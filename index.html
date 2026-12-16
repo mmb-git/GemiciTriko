@@ -72,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
 <div id="login" hidden></div>
 <div id="app" hidden>
-  <header><img id="hLogo" alt="" hidden><b id="hName"></b><button onclick="refresh()" title="Yenile">⟳</button><button onclick="logout()">Çıkış</button></header>
+  <header><span onclick="goHome()" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer" title="Ana sayfa"><img id="hLogo" alt="" hidden><b id="hName"></b></span><button onclick="refresh()" title="Yenile">⟳</button><button onclick="logout()">Çıkış</button></header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
 </div>
@@ -110,6 +110,7 @@ const DEF = {
     ['Pembe', '#f48fb1', 'Pink', 'розовый', 'وردي'], ['Gri', '#9e9e9e', 'Grey', 'серый', 'رمادي'], ['Bej', '#d8c3a5', 'Beige', 'бежевый', 'بيج'],
     ['Bordo', '#7b1e2b', 'Burgundy', 'бордовый', 'خمري'], ['Mor', '#6a1b9a', 'Purple', 'фиолетовый', 'بنفسجي'], ['Turuncu', '#ef6c00', 'Orange', 'оранжевый', 'برتقالي']],
   lowStock: 5,
+  icons: { sorgu: ['🔎', 'Sorgula', ''], ekle: ['➕', 'Ürün Ekle', ''], satis: ['🧾', 'Satış', ''], ig: ['📸', 'Instagram', ''], ayar: ['⚙️', 'Ayarlar', ''] },
   ig: {
     bg: '#f4f2ee', showLogo: true, showCode: true, contact: 'WhatsApp: +90 ...',
     langs: { tr: true, ru: true, en: true, ar: true },
@@ -125,7 +126,7 @@ const DEF = {
 const LANGS = { tr: 'Türkçe', ru: 'Русский', en: 'English', ar: 'العربية' };
 let S = clone(DEF), P = [], SALES = [], ME = null;
 
-function mergeDef(s) { const o = clone(DEF); for (const k in s) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && o[k]) { o[k] = Object.assign(o[k], s[k]); if (k === 'ig') { o.ig.tpl = Object.assign(clone(DEF.ig.tpl), s.ig.tpl || {}); o.ig.langs = Object.assign(clone(DEF.ig.langs), s.ig.langs || {}); } } else o[k] = s[k]; } return o; }
+function mergeDef(s) { const o = clone(DEF); for (const k in s) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && o[k]) { o[k] = Object.assign(o[k], s[k]); if (k === 'icons') { o.icons = Object.assign(clone(DEF.icons), s.icons); } if (k === 'ig') { o.ig.tpl = Object.assign(clone(DEF.ig.tpl), s.ig.tpl || {}); o.ig.langs = Object.assign(clone(DEF.ig.langs), s.ig.langs || {}); } } else o[k] = s[k]; } return o; }
 // ================= Veritabanı (Supabase) =================
 const SB_URL = 'https://bawecppecrbkspmhabjt.supabase.co', SB_KEY = 'sb_publishable_9Wm6Rv6VOoH0PjgKPoDHfg_zLQzEnle';
 const sb = supabase.createClient(SB_URL, SB_KEY);
@@ -201,10 +202,12 @@ async function logout() { await sb.auth.signOut(); ME = null; P = []; SALES = []
 
 // ================= Uygulama iskeleti =================
 let tab = 'sorgu';
-const TABS = { sorgu: ['🔎', 'Sorgula'], ekle: ['➕', 'Ürün Ekle'], satis: ['🧾', 'Satış'], ig: ['📸', 'Instagram'], ayar: ['⚙️', 'Ayarlar'] };
+const TABS = { sorgu: 1, ekle: 1, satis: 1, ig: 1, ayar: 1 };
+const tabIco = k => { const x = (S.icons && S.icons[k]) || DEF.icons[k]; return [x[2] ? `<img src="${x[2]}" alt="" style="width:24px;height:24px;object-fit:contain">` : esc(x[0] || DEF.icons[k][0]), esc(x[1] || DEF.icons[k][1])]; };
+function goHome() { if (!ME) return; F.code = ''; F.type = ''; F.color = ''; F.size = ''; F.stock = ''; closeModal && $('#mdl') && closeModal(); go('sorgu'); }
 function startApp() { $('#login').hidden = true; $('#app').hidden = false; applyTheme(); render(); }
 function render() {
-  $('#tabs').innerHTML = Object.entries(TABS).map(([k, [i, t]]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
+  $('#tabs').innerHTML = Object.keys(TABS).map(k => { const [i, t] = tabIco(k); return `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`; }).join('');
   ({ sorgu: vSorgu, ekle: vEkle, satis: vSatis, ig: vIG, ayar: vAyar })[tab]();
 }
 function go(t, keep) { if (t === 'ekle' && !keep) EDIT = null; tab = t; render(); scrollTo(0, 0); if (t === 'sorgu' || t === 'satis') loadData().then(() => { if (tab === t && !$('#mdl') && !document.activeElement?.matches('input,select,textarea')) render(); }).catch(() => {}); }
@@ -338,8 +341,9 @@ function vSatis() {
    </div></div></div>`;
   if (p) {
     o += `<div class="card"><h3>Satılan adet</h3><div class="hint" style="margin-bottom:8px">Her kutunun altındaki küçük sayı şu anki stok. Sadece satılanları yaz.</div>
+     <div class="bar"><span class="hint">Hepsine aynı adet:</span><input id="satA" type="number" min="0" inputmode="numeric" style="width:80px"><button class="btn sm" onclick="satFill()">Uygula</button><button class="btn sm" onclick="satFill('all')">Tüm stok</button><button class="btn sm" onclick="SAT.qty={};vSatis()">Sıfırla</button></div>
      <div class="tw"><table class="mx"><tr><th>Renk \\ Beden</th>${p.sizes.map(s => `<th class="n">${esc(s)}</th>`).join('')}</tr>
-     ${p.colors.map(c => `<tr><td><span class="sw" style="background:${hexOf(c)}"></span>${esc(c)}</td>${p.sizes.map(s => { const k = c + '|' + s, av = +(p.stock[k] || 0) - cartQty(p.code, k);
+     ${p.colors.map(c => `<tr><td><span class="sw" style="background:${hexOf(c)}"></span>${esc(c)} <button class="btn sm" style="padding:1px 6px" title="Bu renge hepsine aynı adet" onclick="satFill(null,${JSON.stringify(c).replace(/"/g, '&quot;')})">⇉</button></td>${p.sizes.map(s => { const k = c + '|' + s, av = +(p.stock[k] || 0) - cartQty(p.code, k);
        return `<td class="n"><input type="number" min="0" inputmode="numeric" placeholder="0" value="${SAT.qty[k] || ''}" ${av <= 0 ? 'disabled style="background:#f3f3f3"' : ''} oninput="SAT.qty[${JSON.stringify(k).replace(/"/g, '&quot;')}]=Math.max(0,Math.round(+this.value||0));satTot()"><div class="hint" style="font-size:11px">stok ${num(av)}</div></td>`; }).join('')}</tr>`).join('')}</table></div>
      <div class="bar" style="margin-top:10px"><b id="satT" style="flex:1"></b><button class="btn a" onclick="addCart()">➕ Sepete ekle</button></div></div>`;
   }
@@ -350,6 +354,15 @@ function vSatis() {
    <button class="btn p w" onclick="saveSale()" ${SAT.cart.length ? '' : 'disabled style="opacity:.5"'}>✅ Satışı kaydet · stoktan düş</button></div>`;
   $('#main').innerHTML = o; satTot();
   if (p) getPhoto(p.code).then(d => { const e = $('#satPh'); if (e && d) e.style.backgroundImage = `url(${d})`; else if (e) e.innerHTML = '<span style="font-size:34px">👕</span>'; });
+}
+function satFill(mode, color) {
+  const p = P.find(x => x.code === SAT.code); if (!p) return;
+  const v = mode === 'all' ? Infinity : Math.max(0, Math.round(+($('#satA')?.value || 0)));
+  if (mode !== 'all' && !v) return toast('Önce “Hepsine aynı adet” kutusuna sayı yaz');
+  let cut = 0;
+  for (const c of (color ? [color] : p.colors)) for (const s of p.sizes) { const k = c + '|' + s, av = Math.max(0, +(p.stock[k] || 0) - cartQty(p.code, k)); if (!av) continue; const n = Math.min(v, av); if (n < v && mode !== 'all') cut++; SAT.qty[k] = n; }
+  const keep = $('#satA')?.value; vSatis(); if ($('#satA')) $('#satA').value = keep || '';
+  if (cut) toast(`${cut} kutuda stok yetmedi, stok kadar yazıldı`);
 }
 function satTot() { const e = $('#satT'); if (e) { const t = Object.values(SAT.qty).reduce((a, b) => a + (+b || 0), 0); e.textContent = t ? `Seçilen: ${num(t)} adet` : ''; } }
 function addCart() {
@@ -489,13 +502,16 @@ function dl(u, n) { const a = document.createElement('a'); a.href = u; a.downloa
 // ================= 4) Ayarlar (her şey kişiselleştirilebilir) =================
 let setTab = 'marka';
 function vAyar() {
-  const T = isAdmin() ? { marka: 'Marka', giris: 'Giriş ekranı', liste: 'Listeler', insta: 'Instagram', kull: 'Kullanıcılar', yedek: 'Yedek' } : { hesap: 'Hesabım' };
+  const T = isAdmin() ? { marka: 'Marka', ikon: 'İkonlar', giris: 'Giriş ekranı', liste: 'Listeler', insta: 'Instagram', kull: 'Kullanıcılar', yedek: 'Yedek' } : { hesap: 'Hesabım' };
   if (!T[setTab]) setTab = Object.keys(T)[0];
   let o = '';
   const C = (l, path) => `<label class="col"><span>${l}</span><input type="color" value="${esc(get(path))}" oninput="put('${path}',this.value);applyTheme()"></label>`;
   const I = (l, path, multi) => `<label>${l}${multi ? `<textarea oninput="put('${path}',this.value)">${esc(get(path))}</textarea>` : `<input value="${esc(get(path))}" oninput="put('${path}',this.value);applyTheme()">`}</label>`;
   const K = (l, path) => `<label class="col"><span>${l}</span><input type="checkbox" style="width:22px;height:22px" ${get(path) ? 'checked' : ''} onchange="put('${path}',this.checked)"></label>`;
   if (setTab === 'marka') o = I('Firma / uygulama adı', 'brand.name') + imgField('Logo', 'brand.logo') + C('Ana renk (üst çubuk, düğmeler)', 'brand.pri') + C('Vurgu rengi', 'brand.acc') + C('Arka plan', 'brand.bg') + `<button class="btn sm" onclick="Object.assign(S.brand,{pri:DEF.brand.pri,acc:DEF.brand.acc,bg:DEF.brand.bg});saveS();applyTheme();vAyar()">Renkleri sıfırla</button>`;
+  if (setTab === 'ikon') o = `<div class="hint" style="margin-bottom:10px">Alt menüdeki ikonlar ve yazılar. İkon kutusuna emoji ya da kısa bir yazı koyabilirsin, istersen resim de yükleyebilirsin (resim varsa emoji yerine o görünür).</div>` + Object.keys(TABS).map(k => { const x = S.icons[k]; return `<div class="li" style="align-items:center"><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${tabIco(k)[0]}</span>
+   <input value="${esc(x[0])}" style="width:70px;flex:none;text-align:center;font-size:20px" title="Emoji" onchange="S.icons.${k}[0]=this.value.trim()||DEF.icons.${k}[0];saveS();render()"><input value="${esc(x[1])}" title="Yazı" onchange="S.icons.${k}[1]=this.value.trim()||DEF.icons.${k}[1];saveS();render()">
+   <label class="btn sm" style="flex:none;margin:0;color:var(--ink)">🖼<input type="file" accept="image/*" hidden onchange="setIcoImg('${k}',this)"></label>${x[2] ? `<button class="btn sm d" title="Resmi kaldır" onclick="S.icons.${k}[2]='';saveS();render()">✕</button>` : ''}</div>`; }).join('') + `<button class="btn sm" style="margin-top:10px" onclick="S.icons=clone(DEF.icons);saveS();render()">İkonları sıfırla</button><div class="hint" style="margin-top:12px">Telefon ana ekranındaki uygulama simgesi ayrıdır: repodaki icon-192.png ve icon-512.png dosyalarını değiştirerek güncellenir.</div>`;
   if (setTab === 'giris') o = I('Başlık', 'login.title') + I('Alt yazı', 'login.sub') + imgField('Arka plan görseli', 'login.bgImg') + `<label>Arka planı karart: ${S.login.dim}%<input type="range" min="0" max="85" value="${S.login.dim}" onchange="put('login.dim',+this.value);vAyar()"></label>` + K('Logoyu göster', 'login.showLogo') + `<button class="btn" onclick="previewLogin()">👁 Önizle</button>`;
   if (setTab === 'liste') o = `<h4>Ürün çeşitleri</h4>${S.types.map((t, i) => `<div class="li"><input value="${esc(t)}" onchange="S.types[${i}]=this.value.trim()||S.types[${i}];saveS()"><button class="btn sm" onclick="mv('types',${i},-1)">↑</button><button class="btn sm d" onclick="S.types.splice(${i},1);saveS();vAyar()">✕</button></div>`).join('')}<button class="btn sm" onclick="S.types.push('Yeni çeşit');saveS();vAyar()">➕ Çeşit ekle</button>
    <h4>Bedenler</h4>${S.sizes.map((t, i) => `<div class="li"><input value="${esc(t)}" onchange="renameSize(${i},this.value)"><button class="btn sm" onclick="mv('sizes',${i},-1)">↑</button><button class="btn sm d" onclick="S.sizes.splice(${i},1);saveS();vAyar()">✕</button></div>`).join('')}<button class="btn sm" onclick="S.sizes.push('6XL');saveS();vAyar()">➕ Beden ekle</button>
@@ -507,11 +523,12 @@ function vAyar() {
    <div class="bar"><button class="btn p" onclick="exportAll()">💾 Yedeği indir</button><label class="btn" style="color:var(--ink)">📂 Yedekten yükle<input type="file" accept=".json,application/json" hidden onchange="importAll(this)"></label><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button><button class="btn" onclick="exportSales()">⬇️ Satışlar (Excel)</button></div>
    <h4>Eski kayıtları aktar</h4><div class="hint" style="margin-bottom:8px">v0.2'de bu cihaza girilen ürün, fotoğraf, stok geçmişi ve satışları veritabanına taşır. Her cihazda bir kez basman yeter.</div><button class="btn a" onclick="migrateLocal()">⬆️ Bu cihazdaki eski verileri veritabanına aktar</button>`;
   if (setTab === 'hesap') o = `<div class="hint">Giriş: <b>${esc(ME.u)}</b> · ${esc(ME.email)}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button></div>`;
-  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.3 · Byctech</div>`;
+  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.3.1 · Byctech</div>`;
 }
 function get(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
 function put(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; saveS(); }
 function imgField(l, path) { const v = get(path); return `<label>${l}<div class="row" style="align-items:center;margin-top:4px">${v ? `<img src="${v}" style="max-height:60px;max-width:120px;flex:none;border-radius:6px;background:#eee">` : ''}<label class="btn" style="flex:none;margin:0;color:var(--ink)">Seç<input type="file" accept="image/*" hidden onchange="setImg('${path}',this)"></label>${v ? `<button class="btn d" style="flex:none" onclick="put('${path}','');applyTheme();vAyar()">Kaldır</button>` : ''}</div></label>`; }
+async function setIcoImg(k, inp) { const f = inp.files[0]; if (!f) return; S.icons[k][2] = f.type === 'image/svg+xml' ? await readFile(f) : await shrinkFile(f, 96, .9, true); saveS(); render(); }
 async function setImg(path, inp) { const f = inp.files[0]; if (!f) return; put(path, f.type === 'image/svg+xml' ? await readFile(f) : await shrinkFile(f, path.includes('bg') ? 1920 : 600, .88, f.type === 'image/png')); applyTheme(); vAyar(); }
 function mv(k, i, d) { const a = S[k], j = i + d; if (j < 0) return; [a[i], a[j]] = [a[j], a[i]]; saveS(); vAyar(); }
 async function renameColor(i, v) { v = v.trim(); const o = S.colors[i][0]; if (!v || v === o) return; S.colors[i][0] = v; saveS(); for (const p of P) { const j = p.colors.indexOf(o); if (j >= 0) { p.colors[j] = v; for (const s of p.sizes) { if ((o + '|' + s) in p.stock) { p.stock[v + '|' + s] = p.stock[o + '|' + s]; delete p.stock[o + '|' + s]; } } await q(sb.from('products').update({ colors: p.colors, stock: p.stock }).eq('code', p.code)).catch(() => {}); } } }
