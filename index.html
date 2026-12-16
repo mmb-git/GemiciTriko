@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>GEMİCİ TRİKO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
 <style>
 :root{--pri:#1d2b3a;--acc:#b8893d;--bg:#f2f1ee;--card:#fff;--ink:#1c2228;--muted:#6f767d;--line:#e3e1dc;--ok:#2e8b57;--bad:#c0392b;--r:14px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -72,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.seg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:14px}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 
 /* ===== v0.4 görünüm ===== */
-:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f6f8fb;--r:16px;--head:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f6f8fb;--r:16px;--head:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;--mono:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;
  --grid:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
 html,body{font:15px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 body{background:var(--bg) linear-gradient(180deg,rgba(15,23,42,.035),transparent 340px) no-repeat}
@@ -150,12 +150,52 @@ header button{min-width:38px}header button[title=Yenile]{font-size:19px;line-hei
 #login h1{font-family:var(--head);font-weight:800;font-size:27px;letter-spacing:-.01em}
 #login p{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600}
 #login .btn.p{padding:13px;font-size:15.5px;margin-top:4px}
+
+/* ===== v0.5 web sitesi görünümü ===== */
+body{font-variant-numeric:tabular-nums}
+.qbox input,input[inputmode=numeric][maxlength="4"]{font-family:var(--head);font-weight:800;letter-spacing:.28em;font-variant-numeric:tabular-nums lining-nums}
+th{font-family:"DM Sans",system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em}
+td b,td a b,.stk{font-family:var(--head);font-weight:800;letter-spacing:.02em}
+.set h4{font-family:var(--head);font-weight:800;letter-spacing:.16em}
+#login p{font-family:"DM Sans",system-ui,sans-serif;font-weight:700}
+/* Sayfa başlığı (hero) */
+#hero{position:relative;overflow:hidden;background-color:var(--pri);background-image:radial-gradient(ellipse 60% 90% at 85% 0%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),var(--grid);background-size:100% 100%,28px 28px,28px 28px;color:#fff}
+#hero .in{max-width:1100px;margin:auto;padding:22px 16px 26px}
+#hero .eb{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:5px 11px;border-radius:999px}
+#hero .eb::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+#hero h1{font-family:var(--head);font-weight:800;font-size:clamp(26px,6vw,46px);line-height:1.08;letter-spacing:-.035em;margin:12px 0 6px}
+#hero h1 em{font-style:normal;color:var(--acc)}
+#hero p{margin:0;max-width:620px;color:rgba(255,255,255,.72);font-size:14.5px}
+#hero .st{display:flex;gap:10px;margin-top:18px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#hero .st::-webkit-scrollbar{display:none}
+#hero .st div{flex:none;min-width:104px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+#hero .st b{display:block;font-family:var(--head);font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+#hero .st span{font-size:11.5px;color:rgba(255,255,255,.62);font-weight:600}
+#hero .st div.w b{color:#fbbf24}#hero .st div.z b{color:#fca5a5}
+header{border-bottom:0;box-shadow:none}
+body[data-tab=sorgu] #main>.card:first-child>h3:first-child,body[data-tab=ig] #main>.card:first-child>h3:first-child,body[data-tab=satis] #main>.card:nth-child(2)>h3:first-child{display:none}
+main{position:relative;margin-top:-14px!important;background:var(--bg);border-radius:20px 20px 0 0;padding-top:16px!important}
+@media(min-width:1000px){
+ header{height:64px;padding:0 max(20px,calc((100vw - 1100px)/2))}
+ header b{font-size:18px}
+ nav.tabs{position:fixed!important;top:0!important;left:50%!important;right:auto!important;transform:translateX(-50%);height:64px;margin:0!important;padding:0!important;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:25;align-items:center;gap:4px}
+ nav.tabs button{flex:none!important;color:rgba(255,255,255,.72)!important;padding:9px 15px!important;font-size:14px!important;border-radius:999px!important;background:none!important}
+ nav.tabs button:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
+ nav.tabs button.on{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+ nav.tabs button span{font-size:16px;height:auto}
+ #hero .in{padding:46px 20px 56px}#hero p{font-size:16px}
+ main{margin-top:-26px!important;padding:24px 24px 40px!important;border-radius:24px 24px 0 0;max-width:1100px}
+ .card{padding:22px 24px}
+}
+.bgp{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}.bgp button,.bgp label{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;margin:0;cursor:pointer}
+.bgp i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.bgp .on{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 14%,transparent)}
+.bgp label input{width:30px;height:30px;padding:0;border:0;border-radius:50%;margin:0}
 </style></head><body>
 
 <div id="login" hidden></div>
 <div id="app" hidden>
   <header><span onclick="goHome()" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer" title="Ana sayfa"><img id="hLogo" alt="" hidden><b id="hName"></b></span><button onclick="refresh()" title="Yenile">⟳</button><button onclick="logout()">Çıkış</button></header>
   <nav class="tabs" id="tabs"></nav>
+  <section id="hero"></section>
   <main id="main"></main>
 </div>
 <div id="toast" hidden></div>
@@ -194,7 +234,7 @@ const DEF = {
   lowStock: 5,
   icons: { sorgu: ['🔎', 'Sorgula', ''], ekle: ['➕', 'Ürün Ekle', ''], satis: ['🧾', 'Satış', ''], ig: ['📸', 'Instagram', ''], ayar: ['⚙️', 'Ayarlar', ''] },
   ig: {
-    bg: '#f4f2ee', showLogo: true, showCode: true, contact: 'WhatsApp: +90 ...',
+    bg: '#f4f2ee', pbg: '#dccbb2', logo: '', showLogo: true, showCode: true, contact: 'WhatsApp: +90 ...',
     langs: { tr: true, ru: true, en: true, ar: true },
     tpl: {
       tr: '{kod} kodlu ürünümüz. {renkler} renkler mevcuttur.\nBedenler: {bedenler}\nBizimle iletişime geçebilirsiniz.\n{iletisim}',
@@ -205,6 +245,9 @@ const DEF = {
     tags: '#gemicitriko #triko #knitwear #toptan #wholesale',
   },
 };
+const BGS = [['Latte', '#dccbb2'], ['Krem', '#efe6d6'], ['Kum', '#d9c7a7'], ['Karamel', '#b48a5f'], ['Taba', '#a0673f'], ['Kiremit', '#b5654a'], ['Gül kurusu', '#c9a0a0'], ['Pudra', '#e8cfc8'],
+  ['Lavanta', '#c9bfd9'], ['Buz mavisi', '#cddbe4'], ['Adaçayı', '#b5c2a7'], ['Zeytin', '#7d7a55'], ['Haki', '#9a9472'], ['Gri taş', '#c4c0b8'], ['Antrasit', '#3b3f44'], ['Lacivert', '#2c4466'],
+  ['Zümrüt', '#1f5b4f'], ['Bordo', '#6b2430'], ['Mürdüm', '#4a2c40'], ['Siyah', '#1a1a1a']];
 const LANGS = { tr: 'Türkçe', ru: 'Русский', en: 'English', ar: 'العربية' };
 let S = clone(DEF), P = [], SALES = [], ME = null;
 
@@ -290,7 +333,22 @@ function goHome() { if (!ME) return; F.code = ''; F.type = ''; F.color = ''; F.s
 function startApp() { $('#login').hidden = true; $('#app').hidden = false; applyTheme(); render(); }
 function render() {
   $('#tabs').innerHTML = Object.keys(TABS).map(k => { const [i, t] = tabIco(k); return `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`; }).join('');
+  document.body.dataset.tab = tab; heroView();
   ({ sorgu: vSorgu, ekle: vEkle, satis: vSatis, ig: vIG, ayar: vAyar })[tab]();
+}
+function heroView() {
+  const V = variants(), tot = V.reduce((a, r) => a + r.n, 0), low = V.filter(r => r.n > 0 && r.n <= S.lowStock).length, zero = V.filter(r => r.n <= 0).length;
+  const live = SALES.filter(x => !x.cancelled), today = new Date().toDateString(), q = x => x.items.reduce((a, i) => a + i.q, 0);
+  const tq = live.filter(x => new Date(x.t).toDateString() === today).reduce((a, x) => a + q(x), 0);
+  const st = a => `<div class="st">${a.map(([v, l, c]) => `<div class="${c || ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const H = {
+    sorgu: ['Stok', 'Ürün <em>Sorgulama</em>', 'Ürün kodunu yaz ya da filtrele, hangi renk ve bedenden kaç adet kaldığını anında gör.', st([[num(P.length), 'ürün'], [num(tot), 'adet stokta'], [num(low), 'azalan', 'w'], [num(zero), 'biten', 'z']])],
+    ekle: ['Ürün', 'Ürün <em>Ekleme</em>', 'Kodu gir, renk ve bedenleri seç, her biri için adedi yaz.', ''],
+    satis: ['Satış', 'Satış ve <em>Ürün Çıkışı</em>', 'Sepete ekle, müşteriyi yaz, kaydet. Stok kendiliğinden düşer.', st([[num(tq), 'bugün satılan'], [num(live.length), 'satış'], [num(customers().length), 'müşteri']])],
+    ig: ['Sosyal medya', 'Instagram <em>Hazırlığı</em>', 'Manken fotoğrafı üstte, bütün renkler altta. Görsel ve 4 dilde metin hazır.', ''],
+    ayar: ['Ayarlar', 'Uygulama <em>Ayarları</em>', 'Marka, renkler, listeler, kullanıcılar ve yedek.', ''],
+  }[tab];
+  $('#hero').innerHTML = `<div class="in"><span class="eb">${esc(H[0])}</span><h1>${H[1]}</h1><p>${H[2]}</p>${H[3]}</div>`;
 }
 function go(t, keep) { if (t === 'ekle' && !keep) EDIT = null; tab = t; render(); scrollTo(0, 0); if (t === 'sorgu' || t === 'satis') loadData().then(() => { if (tab === t && !$('#mdl') && !document.activeElement?.matches('input,select,textarea')) render(); }).catch(() => {}); }
 
@@ -494,12 +552,15 @@ function vIG() {
    <label>Ürün Bedenleri<div class="pick" onclick="igPick('sizes')">${g.sizes.length ? g.sizes.map(s => `<span class="chip">${esc(s)}</span>`).join('') : '<span class="ph">Beden seç</span>'}</div></label></div>
   <div class="card"><h3>👗 Manken üzerinde tekli ürün foto</h3><div class="hint" style="margin-bottom:8px">Birden çok çekim yükleyebilirsin, en net ve en iyi ışıklı olanı ⭐ ile işaretler. İstersen başkasına dokunup seç.</div>
    <div class="ig" id="igS">${g.single ? '' : ''}</div><label class="btn" style="display:inline-block;margin-top:10px;color:var(--ink)">📷 Foto ekle<input type="file" accept="image/*" multiple hidden onchange="igAdd(this,'single')"></label></div>
-  <div class="card"><h3>🧶 Çoklu ürün foto (renkler bir arada)</h3><div class="hint" style="margin-bottom:8px">Seçili olanlar kolaj ya da kaydırmalı gönderi olur.</div>
+  <div class="card"><h3>🧶 Çoklu ürün foto (renkler bir arada)</h3><div class="hint" style="margin-bottom:8px">Bütün renklerin göründüğü toplu fotoğrafı ekle. İlk hazır görselde manken üstte, bu fotoğraf altta olur (en fazla 3 seçili foto yan yana). Ayrıca kolaj ve tekli görseller de hazırlanır.</div>
    <div class="ig" id="igM"></div><label class="btn" style="display:inline-block;margin-top:10px;color:var(--ink)">📷 Foto ekle<input type="file" accept="image/*" multiple hidden onchange="igAdd(this,'multi')"></label></div>
+  <div class="card"><h3>🎨 Arka plan rengi</h3><div class="hint" style="margin-bottom:10px">Manken + renkler görselinin zemini. Seçince görsel yeniden hazırlanır.</div><div id="bgP" class="bgp">${bgPal()}</div></div>
   <div class="bar"><button class="btn a" style="flex:1" onclick="igMake()">✨ Gönderiyi hazırla</button></div>
   <div id="igOut"></div>`;
   igGrid();
 }
+function bgPal() { const cur = (S.ig.pbg || '').toLowerCase(); return BGS.map(([n, c]) => `<button class="${c === cur ? 'on' : ''}" title="${n}" onclick="setBg('${c}')"><i style="background:${c}"></i>${n}</button>`).join('') + `<label class="${BGS.some(b => b[1] === cur) ? '' : 'on'}"><input type="color" value="${esc(S.ig.pbg || '#dccbb2')}" onchange="setBg(this.value)">Özel</label>`; }
+function setBg(c) { S.ig.pbg = c.toLowerCase(); saveS(); const e = $('#bgP'); if (e) e.innerHTML = bgPal(); if (IGF.outs.length) igMake(); }
 function igPick(kind) {
   const all = kind === 'colors' ? S.colors.map(c => c[0]) : S.sizes, sel = new Set(IGF[kind]);
   modal(`<div class="mh"><b>${kind === 'colors' ? 'Renkler' : 'Bedenler'}</b><button class="btn sm" onclick="$$('.opt').forEach(o=>o.classList.add('on'))">Hepsi</button><button class="btn sm" onclick="$$('.opt').forEach(o=>o.classList.remove('on'))">Hiçbiri</button></div>
@@ -544,7 +605,8 @@ async function igMake() {
   if (!IGF.code) return toast('Ürün kodunu gir');
   if (!sing && !multi.length) return toast('En az bir foto ekle');
   toast('Görseller hazırlanıyor…'); const outs = [];
-  const logo = S.ig.showLogo && S.brand.logo ? await loadImg(S.brand.logo) : null;
+  const lsrc = S.ig.logo || S.brand.logo, logo = S.ig.showLogo && lsrc ? await loadImg(lsrc) : null;
+  if (sing && multi.length) { try { await document.fonts.load('800 40px "Plus Jakarta Sans"'); } catch (e) {} outs.push(await poster(await loadImg(sing.src), await Promise.all(multi.slice(0, 3).map(x => loadImg(x.src))), logo)); }
   if (sing) outs.push(await compose([await loadImg(sing.src)], logo));
   if (multi.length) { outs.push(await compose(await Promise.all(multi.slice(0, 9).map(x => loadImg(x.src))), logo)); for (const m of multi.slice(0, 9)) outs.push(await compose([await loadImg(m.src)], logo)); }
   IGF.outs = outs; igOut();
@@ -560,6 +622,61 @@ async function compose(imgs, logo) {
   if (logo) { const lh = 90, lw = Math.min(360, logo.width * lh / logo.height); x.drawImage(logo, (W - lw) / 2, 35, lw, lh); }
   if (S.ig.showCode) { x.font = 'bold 46px system-ui,sans-serif'; const t = 'KOD ' + IGF.code, tw = x.measureText(t).width + 60; x.fillStyle = S.brand.pri; rr(x, (W - tw) / 2, H - 115, tw, 76, 38); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, W / 2, H - 76); }
   return c.toDataURL('image/jpeg', .9);
+}
+// Manken + bilgiler solda, bütün renkler sağda: 1080×1350 tek görsel
+async function poster(model, group, logo) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const F = '"Plus Jakarta Sans","DM Sans",system-ui,sans-serif', pad = 28;
+  const hex = h => { h = (h || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)) : [29, 42, 48]; };
+  const mix = (a, b, t) => '#' + a.map((v, i) => Math.round(v * (1 - t) + b[i] * t).toString(16).padStart(2, '0')).join('');
+  const B = hex(S.ig.pbg), dark = (.299 * B[0] + .587 * B[1] + .114 * B[2]) < 140;
+  const ink = dark ? '#f4efe6' : '#1e293b', sub = dark ? 'rgba(244,239,230,.62)' : 'rgba(30,41,59,.62)', gold0 = S.brand.acc || '#b8893d', gold = dark ? mix(hex(gold0), [255, 255, 255], .55) : mix(hex(gold0), [0, 0, 0], .5);
+  // arka plan: koyu geçiş + yumuşak ışık + ince doku
+  { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mix(B, [255, 255, 255], dark ? .22 : .35)); g.addColorStop(1, mix(B, [0, 0, 0], dark ? .12 : .06)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const r = x.createRadialGradient(W * .78, H * .35, 40, W * .78, H * .35, 700); r.addColorStop(0, dark ? 'rgba(255,240,215,.13)' : 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H);
+    x.globalAlpha = dark ? .05 : .06; x.strokeStyle = dark ? '#fff' : '#000'; for (let i = -H; i < W; i += 18) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); } x.globalAlpha = 1;
+    x.strokeStyle = gold; x.globalAlpha = .55; x.lineWidth = 2; x.strokeRect(12, 12, W - 24, H - 24); x.globalAlpha = 1; }
+  const T = (t, px, py, font, col, al) => { x.font = font; x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, px, py); return x.measureText(t).width; };
+  const fitFont = (t, w, max, wt) => { let f = max; x.font = `${wt} ${f}px ${F}`; while (f > 16 && x.measureText(t).width > w) { f -= 2; x.font = `${wt} ${f}px ${F}`; } return f; };
+  const box = (im, dx, dy, dw, dh, r) => { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 16; x.fillStyle = '#fff'; rr(x, dx - 5, dy - 5, dw + 10, dh + 10, r + 4); x.fill(); x.restore();
+    x.fillStyle = dark ? '#f4efe6' : '#fff'; rr(x, dx - 5, dy - 5, dw + 10, dh + 10, r + 4); x.fill();
+    x.save(); rr(x, dx, dy, dw, dh, r); x.clip(); const k = Math.max(dw / im.width, dh / im.height), sw = dw / k, sh = dh / k; x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, dx, dy, dw, dh); x.restore(); };
+  // logo: açık zeminli etiket içinde (koyu arka planda da okunur)
+  let top = 38;
+  if (logo) { const lh = 104, lw = Math.min(460, logo.width * lh / logo.height), bw = lw + 80, bh = lh + 34;
+    if (dark) { x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#f4efe6'; rr(x, (W - bw) / 2, top, bw, bh, bh / 2); x.fill(); x.restore(); }
+    x.drawImage(logo, (W - lw) / 2, top + 17, lw, lh); top += bh + 28; }
+  else { T(S.brand.name, W / 2, top + 50, `800 46px ${F}`, ink, 'center'); top += 90; }
+  // kolonlar
+  const gap = 24, n = group.length, gg = 12, arG = group.reduce((a, im) => a + im.width / im.height, 0), arM = model.width / model.height;
+  const foot = S.ig.contact ? 96 : 30, A = H - top - 30 - foot, L = 372, R = W - pad * 2 - L - gap, lx = pad + 6, rx = lx + L + gap;
+  const ptype = (P.find(p => p.code === IGF.code) || {}).type || '', cols = IGF.colors.slice(0, 14);
+  // sol bilgiler (draw=false: sadece yüksekliği ölç)
+  const info = (y, draw) => { const tx = lx, D = draw ? T : (t, px, py, font) => { x.font = font; return x.measureText(t).width; };
+    y += 46; D('ÜRÜN KODU', tx, y, `700 17px ${F}`, gold); y += 44;
+    D(IGF.code, tx, y, `800 ${fitFont(IGF.code, L, 44, 800)}px ${F}`, ink);
+    if (ptype) { x.font = `800 44px ${F}`; const cw = x.measureText(IGF.code).width; D(' · ' + ptype, tx + cw, y, `600 ${fitFont(' · ' + ptype, L - cw, 30, 600)}px ${F}`, sub); }
+    y += 26; if (draw) { x.fillStyle = gold; x.fillRect(tx, y, 56, 4); } y += 44;
+    if (IGF.sizes.length) { D('BEDENLER', tx, y, `700 17px ${F}`, gold); y += 14; let sx = tx;
+      for (const z of IGF.sizes) { x.font = `800 22px ${F}`; const bw = Math.max(54, x.measureText(z).width + 26); if (sx + bw > tx + L) { sx = tx; y += 52; } if (draw) { x.lineWidth = 2; x.strokeStyle = ink; rr(x, sx, y, bw, 42, 10); x.stroke(); T(z, sx + bw / 2, y + 29, `800 22px ${F}`, ink, 'center'); } sx += bw + 9; }
+      y += 42 + 46; }
+    D(cols.length + ' RENK', tx, y, `700 17px ${F}`, gold); y += 18;
+    const two = cols.length > 5, cw2 = L / 2, rows = two ? Math.ceil(cols.length / 2) : cols.length, rh = 42;
+    if (draw) cols.forEach((cn, i) => { const cx = tx + (two ? Math.floor(i / rows) * cw2 : 0), cy = y + (two ? i % rows : i) * rh;
+      x.beginPath(); x.arc(cx + 12, cy + 14, 12, 0, 7); x.fillStyle = hexOf(cn); x.fill(); x.lineWidth = 2.5; x.strokeStyle = dark ? '#f4efe6' : '#fff'; x.stroke();
+      T(cn, cx + 34, cy + 22, `600 ${fitFont(cn, cw2 - 40, 22, 600)}px ${F}`, ink); });
+    return y + rows * rh - 14; };
+  const infoH = info(0, false);
+  const mh = Math.min(L / arM, A - infoH, A * .62), mw = mh * arM, leftH = mh + infoH;
+  let gh = Math.min(A, (R - gg * (n - 1)) / arG), gw = gh * arG + gg * (n - 1);
+  const blockH = Math.max(leftH, gh), by = top + (A - blockH) / 2;
+  // sol: manken + bilgiler
+  const ly = by + (blockH - leftH) / 2; box(model, lx + (L - mw) / 2, ly, mw, mh, 20); info(ly + mh, true);
+  // sağ: toplu renk fotoğrafı, sol blokla ortalı
+  let gx = rx + (R - gw) / 2; const gy = by + (blockH - gh) / 2;
+  group.forEach(im => { const w = gh * im.width / im.height; box(im, gx, gy, w, gh, 20); gx += w + gg; });
+  if (S.ig.contact) { const fy = H - 30 - foot / 2; x.fillStyle = gold; x.fillRect(W / 2 - 28, fy - 34, 56, 3); T(S.ig.contact, W / 2, fy + 10, `700 ${fitFont(S.ig.contact, W - 160, 30, 700)}px ${F}`, ink, 'center'); }
+  return c.toDataURL('image/jpeg', .92);
 }
 function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 function igOut() {
@@ -598,14 +715,14 @@ function vAyar() {
   if (setTab === 'liste') o = `<h4>Ürün çeşitleri</h4>${S.types.map((t, i) => `<div class="li"><input value="${esc(t)}" onchange="S.types[${i}]=this.value.trim()||S.types[${i}];saveS()"><button class="btn sm" onclick="mv('types',${i},-1)">↑</button><button class="btn sm d" onclick="S.types.splice(${i},1);saveS();vAyar()">✕</button></div>`).join('')}<button class="btn sm" onclick="S.types.push('Yeni çeşit');saveS();vAyar()">➕ Çeşit ekle</button>
    <h4>Bedenler</h4>${S.sizes.map((t, i) => `<div class="li"><input value="${esc(t)}" onchange="renameSize(${i},this.value)"><button class="btn sm" onclick="mv('sizes',${i},-1)">↑</button><button class="btn sm d" onclick="S.sizes.splice(${i},1);saveS();vAyar()">✕</button></div>`).join('')}<button class="btn sm" onclick="S.sizes.push('6XL');saveS();vAyar()">➕ Beden ekle</button>
    <h4>Renkler (Türkçe · renk · English · Русский · العربية)</h4>${S.colors.map((c, i) => `<div class="li"><input type="color" value="${c[1]}" onchange="S.colors[${i}][1]=this.value;saveS()"><input value="${esc(c[0])}" onchange="renameColor(${i},this.value)"><input value="${esc(c[2] || '')}" onchange="S.colors[${i}][2]=this.value;saveS()"><input value="${esc(c[3] || '')}" onchange="S.colors[${i}][3]=this.value;saveS()"><input dir="rtl" value="${esc(c[4] || '')}" onchange="S.colors[${i}][4]=this.value;saveS()"><button class="btn sm d" onclick="S.colors.splice(${i},1);saveS();vAyar()">✕</button></div>`).join('')}<button class="btn sm" onclick="S.colors.push(['Yeni renk','#888888','','','']);saveS();vAyar()">➕ Renk ekle</button><h4>Uyarı</h4><label>"Azalan" sayılacak stok (adet ve altı)<input type="number" min="0" value="${S.lowStock}" onchange="S.lowStock=+this.value||0;saveS()"></label>`;
-  if (setTab === 'insta') o = `<h4>Görsel</h4>` + C('Görsel arka planı', 'ig.bg') + K('Logoyu görsele koy', 'ig.showLogo') + K('Ürün kodunu görsele yaz', 'ig.showCode') + `<h4>Metin</h4>` + I('İletişim satırı ({iletisim})', 'ig.contact') + I('Hashtagler', 'ig.tags')
+  if (setTab === 'insta') o = `<h4>Görsel</h4>` + imgField('Instagram logosu (boşsa marka logosu kullanılır)', 'ig.logo') + C('Manken + renkler görselinin arka planı', 'ig.pbg') + C('Diğer görsellerin arka planı', 'ig.bg') + K('Logoyu görsele koy', 'ig.showLogo') + K('Ürün kodunu görsele yaz', 'ig.showCode') + `<h4>Metin</h4>` + I('İletişim satırı ({iletisim})', 'ig.contact') + I('Hashtagler', 'ig.tags')
     + `<div class="hint" style="margin-bottom:8px">Şablonlarda kullanılabilir: {kod} {renkler} {bedenler} {iletisim}</div>` + Object.entries(LANGS).map(([l, n]) => K(n + ' metni üret', 'ig.langs.' + l) + `<label>${n} şablonu<textarea ${l === 'ar' ? 'dir="rtl"' : ''} oninput="put('ig.tpl.${l}',this.value)">${esc(S.ig.tpl[l])}</textarea></label>`).join('');
   if (setTab === 'kull') { o = `<div id="uL">Yükleniyor…</div><div class="hint" style="margin-top:12px">Yeni kişi giriş ekranında <b>“Hesap oluştur”</b>a basar, burada <b>Beklemede</b> görünür. Yetkisini <b>Kullanıcı</b> ya da <b>Yönetici</b> yaparsın. Birinin erişimini kapatmak için <b>Beklemede / engelli</b> seç.<br>Yönetici: her şey. Kullanıcı: sorgulama, ürün ekleme, satış, stok, Instagram (ayarlar, ürün silme ve satış iptali hariç).</div><div class="bar" style="margin-top:12px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button></div>`; setTimeout(loadUsers, 0); }
   if (setTab === 'yedek') o = `<div class="hint" style="margin-bottom:10px">Kayıtlar artık ortak veritabanında. Yine de ayda bir yedek almak iyi olur.</div>
    <div class="bar"><button class="btn p" onclick="exportAll()">💾 Yedeği indir</button><label class="btn" style="color:var(--ink)">📂 Yedekten yükle<input type="file" accept=".json,application/json" hidden onchange="importAll(this)"></label><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button><button class="btn" onclick="exportSales()">⬇️ Satışlar (Excel)</button></div>
    <h4>Eski kayıtları aktar</h4><div class="hint" style="margin-bottom:8px">v0.2'de bu cihaza girilen ürün, fotoğraf, stok geçmişi ve satışları veritabanına taşır. Her cihazda bir kez basman yeter.</div><button class="btn a" onclick="migrateLocal()">⬆️ Bu cihazdaki eski verileri veritabanına aktar</button>`;
   if (setTab === 'hesap') o = `<div class="hint">Giriş: <b>${esc(ME.u)}</b> · ${esc(ME.email)}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button></div>`;
-  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.4 · Byctech</div>`;
+  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.5 · Byctech</div>`;
 }
 function get(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
 function put(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; saveS(); }
