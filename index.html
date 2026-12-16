@@ -7,6 +7,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>GEMİCİ TRİKO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--pri:#1d2b3a;--acc:#b8893d;--bg:#f2f1ee;--card:#fff;--ink:#1c2228;--muted:#6f767d;--line:#e3e1dc;--ok:#2e8b57;--bad:#c0392b;--r:14px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -68,6 +70,86 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .col{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px}.col input[type=color]{width:56px;height:36px;padding:2px}
 .li{display:flex;gap:6px;align-items:center;margin-bottom:6px}.li input{padding:7px 9px;font-size:14px}.li input[type=color]{width:44px;flex:none;padding:2px;height:36px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.seg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:14px}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* ===== v0.4 görünüm ===== */
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f6f8fb;--r:16px;--head:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+ --grid:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
+html,body{font:15px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{background:var(--bg) linear-gradient(180deg,rgba(15,23,42,.035),transparent 340px) no-repeat}
+h1,h2,h3,h4,.card h3,.mh b{font-family:var(--head)}
+/* Form */
+input,select,textarea{border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+input:disabled{background:var(--soft)!important;color:#b6bfcc}
+label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+/* Düğmeler */
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 15px;font-weight:600;transition:transform .12s,box-shadow .15s,background .15s}
+.btn:hover{border-color:#cbd5e1;background:var(--soft)}.btn:active{transform:translateY(1px)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--pri) 70%,transparent)}
+.btn.p:hover{filter:brightness(1.12);background:var(--pri)}
+.btn.a{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--acc) 80%,transparent)}.btn.a:hover{filter:brightness(1.06);background:var(--acc)}
+.btn.d{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 25%,var(--line))}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+/* Kartlar */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -18px rgba(15,23,42,.18);margin-bottom:14px}
+.card h3{font-size:19px;font-weight:800;letter-spacing:-.025em;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.card h3::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--acc);flex:none}
+.hint{font-size:12.5px;color:var(--muted)}.empty{color:var(--muted);font-size:15px;padding:44px 12px}
+/* Üst çubuk */
+header{background-color:var(--pri);background-image:var(--grid);background-size:28px 28px;padding:11px 16px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px -14px rgba(15,23,42,.6);border-bottom:2px solid var(--acc)}
+header b{font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:.04em}
+header img{height:34px;background:#fff;border-radius:9px;padding:3px 5px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:11px;font-size:13px;font-weight:600;padding:7px 12px}
+header button:hover{background:rgba(255,255,255,.14)}
+/* Alt menü */
+nav.tabs{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
+nav.tabs button{border-radius:14px;padding:7px 2px;font-size:11px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+nav.tabs button span{font-size:20px;display:flex;align-items:center;justify-content:center;height:26px}
+nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,transparent);font-weight:700}
+nav.tabs button.on span{transform:translateY(-1px)}
+@media(min-width:900px){nav.tabs{top:60px;margin:14px auto 0;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.85);box-shadow:0 10px 28px -18px rgba(15,23,42,.25);max-width:1072px}
+ nav.tabs button{font-size:14px;padding:9px 4px;border-radius:11px}nav.tabs button.on{background:var(--pri);color:#fff}main{padding-top:18px}}
+/* Sorgulama, kodlar */
+.qbox input,input[inputmode=numeric][maxlength="4"]{font-family:var(--mono);font-weight:700;letter-spacing:.35em}
+input::placeholder{font-family:"DM Sans",system-ui,sans-serif;color:#94a3b8}
+table{font-size:14px}th,td{border-bottom:1px solid var(--line);padding:10px 8px}
+th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.05em;line-height:1.3;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+tr:hover td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+td b,td a b{font-family:var(--mono);font-weight:700;letter-spacing:.04em}td a{text-decoration:none;color:var(--pri)}
+.tw{border:1px solid var(--line);border-radius:14px;background:#fff}.tw td{white-space:nowrap}
+header button{min-width:38px}header button[title=Yenile]{font-size:19px;line-height:1;padding:5px 10px}
+@media(max-width:640px){.add .phbox{max-width:170px;margin:0 auto}.mx td input{width:54px;padding:7px 6px}.mx td,.mx th{padding:8px 4px}}
+.stk{font-family:var(--mono)}.stk.z{color:var(--bad)}.stk.l{color:#d97706}
+.sw{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line);border:0}
+.th{border-radius:10px;background-color:var(--soft)}
+/* Seçici, çipler */
+.pick{border-radius:12px;border:1px solid var(--line)}.pick:hover{border-color:#cbd5e1}
+.chip{background:var(--soft);border:1px solid var(--line);font-weight:600;font-size:13.5px}
+.opt{border:1.5px solid var(--line);border-radius:14px;font-weight:500;transition:border-color .15s,background .15s}
+.opt.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 7%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 12%,transparent)}
+.phbox{border:1.5px dashed #cbd5e1;border-radius:16px;background-color:var(--soft);font-weight:600}
+.mx td input{border-radius:10px;font-family:var(--mono);font-weight:600}
+/* Sekme düğmeleri */
+.seg{gap:6px}.seg button{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px;background:#fff;transition:all .15s}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 16px -8px var(--pri)}
+.lt button{font-weight:600}.lt button.on{box-shadow:0 6px 16px -8px var(--pri)}
+.set h4{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--acc);margin:22px 0 10px}
+/* Instagram */
+.ig .it{border-radius:14px}.ig .it .best{font-weight:700;font-family:var(--mono);font-size:11px}.outs img{border-radius:14px;box-shadow:0 14px 30px -16px rgba(15,23,42,.45)}
+.cap{border-radius:12px;background:var(--soft)}
+/* Pencere, bildirim */
+.modal{background:rgba(15,23,42,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal>div{border-radius:22px 22px 0 0}
+@media(min-width:700px){.modal>div{border-radius:22px}}
+.mh b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+#toast{background:#0f172a;border:1px solid rgba(255,255,255,.1);border-radius:14px;font-weight:600;box-shadow:0 16px 36px -12px rgba(15,23,42,.6);padding:11px 18px}
+/* Giriş ekranı */
+#login{background-color:var(--pri);background-image:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),var(--grid);background-size:100% 100%,32px 32px,32px 32px;background-repeat:no-repeat,repeat,repeat;background-position:center}
+#login[style*="url("]{background-size:cover;background-repeat:no-repeat}
+#login .box::before{content:"";position:absolute;left:28px;right:28px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+#login .box{border-radius:24px;padding:32px 26px 26px;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.5);box-shadow:0 30px 70px -20px rgba(0,0,0,.55)}
+#login h1{font-family:var(--head);font-weight:800;font-size:27px;letter-spacing:-.01em}
+#login p{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600}
+#login .btn.p{padding:13px;font-size:15.5px;margin-top:4px}
 </style></head><body>
 
 <div id="login" hidden></div>
@@ -523,7 +605,7 @@ function vAyar() {
    <div class="bar"><button class="btn p" onclick="exportAll()">💾 Yedeği indir</button><label class="btn" style="color:var(--ink)">📂 Yedekten yükle<input type="file" accept=".json,application/json" hidden onchange="importAll(this)"></label><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button><button class="btn" onclick="exportSales()">⬇️ Satışlar (Excel)</button></div>
    <h4>Eski kayıtları aktar</h4><div class="hint" style="margin-bottom:8px">v0.2'de bu cihaza girilen ürün, fotoğraf, stok geçmişi ve satışları veritabanına taşır. Her cihazda bir kez basman yeter.</div><button class="btn a" onclick="migrateLocal()">⬆️ Bu cihazdaki eski verileri veritabanına aktar</button>`;
   if (setTab === 'hesap') o = `<div class="hint">Giriş: <b>${esc(ME.u)}</b> · ${esc(ME.email)}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button></div>`;
-  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.3.1 · Byctech</div>`;
+  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.4 · Byctech</div>`;
 }
 function get(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
 function put(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; saveS(); }
