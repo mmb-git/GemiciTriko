@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>GEMİCİ TRİKO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--pri:#1d2b3a;--acc:#b8893d;--bg:#f2f1ee;--card:#fff;--ink:#1c2228;--muted:#6f767d;--line:#e3e1dc;--ok:#2e8b57;--bad:#c0392b;--r:14px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -573,6 +573,14 @@ function vIG() {
    <div class="ig" id="igS">${g.single ? '' : ''}</div><label class="btn" style="display:inline-block;margin-top:10px;color:var(--ink)">📷 Foto ekle<input type="file" accept="image/*" multiple hidden onchange="igAdd(this,'single')"></label></div>
   <div class="card"><h3>🧶 Çoklu ürün foto (renkler bir arada)</h3><div class="hint" style="margin-bottom:8px">Bütün renklerin göründüğü toplu fotoğrafı ekle. İlk hazır görselde manken üstte, bu fotoğraf altta olur (en fazla 3 seçili foto yan yana). Ayrıca kolaj ve tekli görseller de hazırlanır.</div>
    <div class="ig" id="igM"></div><label class="btn" style="display:inline-block;margin-top:10px;color:var(--ink)">📷 Foto ekle<input type="file" accept="image/*" multiple hidden onchange="igAdd(this,'multi')"></label></div>
+  <div class="card gem"><h3>🤖 Gemini ile mankene giydir</h3><div class="hint" style="margin-bottom:10px"><b>1.</b> Yukarıya tekli ve çoklu fotoğrafı ekle, <b>Gemini'ye gönder</b>'e bas, menüden <b>Gemini</b>'yi seç ve gönder.<br><b>2.</b> Gemini'nin yaptığı görseli telefona kaydet.<br><b>3.</b> <b>Gemini sonucunu ekle</b>'ye bas: logo, ürün kodu, beden, renkler ve WhatsApp otomatik eklenir.</div>
+   <label>Model<div class="seg">${[['erkek', 'Erkek'], ['kadin', 'Kadın']].map(([v, t]) => `<button class="${(g.gender || 'erkek') === v ? 'on' : ''}" onclick="IGF.gender='${v}';IGF.prompt='';vIG()">${t}</button>`).join('')}</div></label>
+   <div class="bar" style="gap:8px;flex-wrap:wrap"><button class="btn a" style="flex:1;min-width:150px" onclick="gemSend()">1️⃣ Gemini'ye gönder</button><label class="btn p" style="flex:1;min-width:150px;text-align:center;margin:0">3️⃣ Gemini sonucunu ekle<input type="file" accept="image/*" hidden onchange="gemAdd(this)"></label></div>
+   <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Gemini'ye giden komutu gör / değiştir</summary><textarea style="min-height:190px;margin-top:6px" oninput="IGF.prompt=this.value">${esc(gemPrompt())}</textarea></details></div>
+  <div class="card"><h3>✍️ Manken şablonu</h3><div class="hint" style="margin-bottom:8px">İlk görsel: manken solda büyük, sağda el yazısı başlık, beden, renkler ve toplu fotoğraftan kesilen renk kutuları.</div>
+   <label>El yazısı başlık<input placeholder="${esc((P.find(p => p.code === g.code) || {}).type || 'Triko Hırka')}" value="${esc(g.title || '')}" oninput="IGF.title=this.value"></label>
+   <label>Toplu fotoğraftaki düzen (renk kutuları buna göre kesilir)<div class="seg">${[[2, 2], [3, 2], [2, 3], [3, 3]].map(([a, b]) => `<button class="${igGrid2().join() === a + ',' + b ? 'on' : ''}" onclick="IGF.grid=[${a},${b}];vIG()">${a}×${b}</button>`).join('')}</div></label>
+   <label>Renk kutusu sayısı<div class="seg">${[2, 3, 4].map(n => `<button class="${(g.boxes || 4) === n ? 'on' : ''}" onclick="IGF.boxes=${n};vIG()">${n}</button>`).join('')}</div></label></div>
   <div class="card"><h3>🎨 Arka plan rengi</h3><div class="hint" style="margin-bottom:10px">Manken + renkler görselinin zemini. Seçince görsel yeniden hazırlanır.</div><div id="bgP" class="bgp">${bgPal()}</div></div>
   <div class="bar"><button class="btn a" style="flex:1" onclick="igMake()">✨ Gönderiyi hazırla</button></div>
   <div id="igOut"></div>`;
@@ -619,15 +627,79 @@ function caption(lang) {
   t = t.replace(/\{kod\}/g, IGF.code || 'XXXX').replace(/\{renkler\}/g, listJoin(cols, lang)).replace(/\{bedenler\}/g, IGF.sizes.join(lang === 'ar' ? '، ' : ', ')).replace(/\{iletisim\}/g, S.ig.contact || '');
   return (t.trim() + (S.ig.tags ? '\n\n' + S.ig.tags : '')).replace(/\n{3,}/g, '\n\n');
 }
+// ---- Gemini ile mankene giydirme (yarı otomatik, ücretsiz Gemini uygulaması) ----
+function gemPrompt() {
+  if (IGF.prompt) return IGF.prompt;
+  const p = P.find(z => z.code === IGF.code) || {}, tur = (p.type || 'ürün').toLowerCase(), man = IGF.gender === 'kadin' ? 'kadın' : 'erkek', n = IGF.boxes || 3;
+  const cols = IGF.colors.length ? ' (' + IGF.colors.join(', ') + ')' : '';
+  return `1. resimde ürünün tek bir rengi, 2. resimde aynı ürünün bütün renkleri${cols} var. Bu iki resimden dikey 4:5 oranında bir Instagram ürün görseli oluştur:
+- Sol tarafta, görselin yaklaşık %70'ini kaplayan, belden yukarısı görünen, 30-40 yaşlarında şık bir ${man} model olsun. Üzerinde 1. resimdeki ${tur} olsun.
+- Arka plan açık renkli, sade ve aydınlık bir stüdyo olsun, yanda hafif bulanık bir bitki olabilir.
+- Sağ tarafın alt kısmında, alt alta ${n} adet beyaz çerçeveli, köşeleri yuvarlak kare kutu olsun. Her kutuda 2. resimdeki farklı bir rengin yaka ve düğme kısmına yakın çekim görünsün.
+- Sağ üst köşe (görselin üstten yaklaşık %35'i) tamamen boş ve sade kalsın. Oraya yazıyı sonra kendimiz ekleyeceğiz.
+- Görselde hiçbir yazı, harf, rakam ya da logo olmasın.
+- Ürünün örgü desenini, rengini, düğmelerini, cebini ve yakasını birebir koru, hiçbir şeyini değiştirme.
+- Gerçekçi, yüksek kaliteli bir moda fotoğrafı olsun.`;
+}
+async function gemSend() {
+  const sing = (IGF.singles || []).find(x => x.on), multi = IGF.multi.find(x => x.on);
+  if (!sing || !multi) return toast('Önce tekli ve çoklu fotoğrafı ekle');
+  const pr = gemPrompt(); let copied = false;
+  try { await navigator.clipboard.writeText(pr); copied = true; } catch (e) {}
+  const files = await Promise.all([sing, multi].map(async (x, i) => new File([await (await fetch(x.src)).blob()], `${IGF.code || 'urun'}-${i + 1}.jpg`, { type: 'image/jpeg' })));
+  if (navigator.canShare && navigator.canShare({ files })) {
+    toast(copied ? 'Komut kopyalandı. Menüden Gemini’yi seç; komut gelmezse yapıştır.' : 'Menüden Gemini’yi seç.');
+    try { await navigator.share({ files, text: pr }); } catch (e) {}
+  } else {
+    files.forEach(f => dl(URL.createObjectURL(f), f.name));
+    toast('Fotoğraflar indirildi, komut kopyalandı. Gemini açılıyor…'); setTimeout(() => open('https://gemini.google.com/app', '_blank'), 800);
+  }
+}
+async function gemAdd(inp) {
+  const f = inp.files[0]; if (!f) return; inp.value = '';
+  if (!IGF.code) return toast('Önce ürün kodunu gir');
+  toast('Bilgiler ekleniyor…'); IGF.gemSrc = await shrinkFile(f, 2000, .93);
+  const o = await gemOverlay(await loadImg(IGF.gemSrc)); IGF.outs = [o, ...IGF.outs.filter(x => x !== IGF.gemOut)]; IGF.gemOut = o; igOut();
+  setTimeout(() => $('#igOut') && $('#igOut').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+async function gemOverlay(img) {
+  try { await document.fonts.load('400 80px "Great Vibes"'); await document.fonts.load('700 30px "Plus Jakarta Sans"'); } catch (e) {}
+  const W = 1080, H = Math.min(1350, Math.max(1080, Math.round(W * img.height / img.width))), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const k = Math.max(W / img.width, H / img.height), sw = W / k, sh = H / k; x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
+  const F = '"Plus Jakarta Sans","DM Sans",system-ui,sans-serif', SC = '"Great Vibes",cursive', INK = '#1f2328', RED = '#9b1c20';
+  const X0 = 640, X1 = W - 40, CX = (X0 + X1) / 2;
+  const fit = (t, w, max, mk) => { let f = max; x.font = mk(f); while (f > 14 && x.measureText(t).width > w) { f -= 2; x.font = mk(f); } return f; };
+  // yazı alanına hafif aydınlık perde (okunurluk)
+  { const g = x.createRadialGradient(CX + 20, 230, 40, CX + 20, 230, 380); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(X0 - 160, 0, W - X0 + 160, 560); }
+  x.textBaseline = 'alphabetic'; x.shadowColor = 'rgba(255,255,255,.7)'; x.shadowBlur = 10;
+  const p = P.find(z => z.code === IGF.code) || {}, title = (IGF.title || p.type || 'Triko').trim();
+  let y = 140; const tf = fit(title, X1 - X0, 100, f => `400 ${f}px ${SC}`); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(title, CX, y);
+  x.shadowBlur = 0; x.strokeStyle = INK; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(CX - 90, y + 26); x.quadraticCurveTo(CX + 40, y + 12, CX + 150, y + 6); x.stroke(); x.shadowBlur = 10;
+  x.textAlign = 'left'; const row = (lab, val, yy, col) => { x.font = `600 31px ${F}`; x.fillStyle = INK; x.fillText(lab, X0, yy); const w = x.measureText(lab).width; if (val) { x.font = `800 ${fit(val, X1 - X0 - w, 33, f => `800 ${f}px ${F}`)}px ${F}`; x.fillStyle = col || INK; x.fillText(val, X0 + w, yy); } return w; };
+  const rule = yy => { x.shadowBlur = 0; x.fillStyle = 'rgba(31,35,40,.45)'; x.fillRect(X0, yy, X1 - X0, 2); x.shadowBlur = 10; };
+  y += 92; if (IGF.sizes.length) { row('Beden : ', IGF.sizes.join('-'), y); y += 30; rule(y); y += 52; }
+  if (IGF.colors.length) { const lw = row('Renkler : ', '', y), r = 17, st = 44, sx = X0 + lw + 4, per = Math.max(1, Math.floor((X1 - sx - 2 * r) / st) + 1);
+    x.shadowBlur = 0; IGF.colors.slice(0, 16).forEach((cn, i) => { const cx = sx + r + (i % per) * st, cy = y - 11 + Math.floor(i / per) * st; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = hexOf(cn); x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.18)'; x.stroke(); });
+    x.shadowBlur = 10; y += Math.floor((Math.min(16, IGF.colors.length) - 1) / per) * st + 30; rule(y); y += 52; }
+  row('Ürün Kodu : ', IGF.code, y, RED); x.shadowBlur = 0;
+  // Gemici logosu sol üstte
+  const ls = S.brand.logo || S.ig.logo; if (ls) { const lg = await loadImg(ls), lw = Math.min(250, lg.width * 112 / lg.height), lh = lw * lg.height / lg.width;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.14)'; x.shadowBlur = 16; x.fillStyle = 'rgba(255,255,255,.85)'; rr(x, 18, 18, lw + 24, lh + 8, 18); x.fill(); x.restore(); x.drawImage(lg, 30, 22, lw, lh); }
+  // alt kurumsal şerit
+  if (S.ig.contact) { const bh = 60; x.fillStyle = 'rgba(31,31,31,.92)'; x.fillRect(0, H - bh, W, bh); x.fillStyle = RED; x.fillRect(0, H - bh, W, 4);
+    x.font = `700 ${fit(S.ig.contact, W - 80, 27, f => `700 ${f}px ${F}`)}px ${F}`; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(S.ig.contact, W / 2, H - bh / 2 + 11); }
+  return c.toDataURL('image/jpeg', .92);
+}
 async function igMake() {
   const sing = (IGF.singles || []).find(x => x.on), multi = IGF.multi.filter(x => x.on);
   if (!IGF.code) return toast('Ürün kodunu gir');
   if (!sing && !multi.length) return toast('En az bir foto ekle');
   toast('Görseller hazırlanıyor…'); const outs = [];
   const lsrc = S.ig.logo || S.brand.logo, logo = S.ig.showLogo && lsrc ? await loadImg(lsrc) : null;
-  if (sing && multi.length) { try { await document.fonts.load('800 40px "Plus Jakarta Sans"'); } catch (e) {} outs.push(await poster(await loadImg(sing.src), await Promise.all(multi.slice(0, 3).map(x => loadImg(x.src))), logo)); }
+  if (sing && multi.length) { try { await document.fonts.load('800 40px "Plus Jakarta Sans"'); } catch (e) {} try { await document.fonts.load('400 80px "Great Vibes"'); } catch (e) {} outs.push(await poster2(await loadImg(sing.src), await loadImg(multi[0].src), logo)); outs.push(await poster(await loadImg(sing.src), await Promise.all(multi.slice(0, 3).map(x => loadImg(x.src))), logo)); }
   if (sing) outs.push(await compose([await loadImg(sing.src)], logo));
   if (multi.length) { outs.push(await compose(await Promise.all(multi.slice(0, 9).map(x => loadImg(x.src))), logo)); for (const m of multi.slice(0, 9)) outs.push(await compose([await loadImg(m.src)], logo)); }
+  if (IGF.gemSrc) { IGF.gemOut = await gemOverlay(await loadImg(IGF.gemSrc)); outs.unshift(IGF.gemOut); }
   IGF.outs = outs; igOut();
 }
 async function compose(imgs, logo) {
@@ -697,6 +769,58 @@ async function poster(model, group, logo) {
   if (S.ig.contact) { const fy = H - 30 - foot / 2; x.fillStyle = gold; x.fillRect(W / 2 - 28, fy - 34, 56, 3); T(S.ig.contact, W / 2, fy + 10, `700 ${fitFont(S.ig.contact, W - 160, 30, 700)}px ${F}`, ink, 'center'); }
   return c.toDataURL('image/jpeg', .92);
 }
+// Model tam boy solda, el yazısı başlık + beden + renkler sağda, toplu fotodan renk detay kutuları
+function igGrid2() { if (IGF.grid) return IGF.grid; const n = IGF.colors.length; return n <= 4 ? [2, 2] : n <= 6 ? [3, 2] : [3, 3]; }
+async function poster2(model, group, logo) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const F = '"Plus Jakarta Sans","DM Sans",system-ui,sans-serif', SC = '"Great Vibes","Allura",cursive';
+  const hex = h => { h = (h || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)) : [220, 203, 178]; };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
+  const css = (a, al) => `rgba(${a[0]},${a[1]},${a[2]},${al ?? 1})`;
+  const B = hex(S.ig.pbg), dark = (.299 * B[0] + .587 * B[1] + .114 * B[2]) < 140;
+  const ink = dark ? '#f4efe6' : '#1f2328', sub = dark ? 'rgba(244,239,230,.7)' : 'rgba(31,35,40,.62)';
+  const P1 = mix(B, [255, 255, 255], dark ? .1 : .45), P2 = mix(B, [255, 255, 255], dark ? 0 : .2);
+  // zemin
+  { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, css(P1)); g.addColorStop(1, css(P2)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  // manken: sol 800px, tam boy (yüz üstte kalsın)
+  const MW = 800, k = Math.max(MW / model.width, H / model.height), sw = MW / k, sh = H / k;
+  { const t = document.createElement('canvas'); t.width = MW; t.height = H; const y2 = t.getContext('2d');
+    y2.drawImage(model, (model.width - sw) / 2, (model.height - sh) * .15, sw, sh, 0, 0, MW, H);
+    const g = y2.createLinearGradient(520, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    y2.globalCompositeOperation = 'destination-in'; y2.fillStyle = g; y2.fillRect(0, 0, MW, H); x.drawImage(t, 0, 0); }
+  const T = (t, px, py, font, col, al) => { x.font = font; x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, px, py); return x.measureText(t).width; };
+  const fit = (t, w, max, mk) => { let f = max; x.font = mk(f); while (f > 14 && x.measureText(t).width > w) { f -= 2; x.font = mk(f); } return f; };
+  const X0 = 640, X1 = W - 44, CX = (X0 + X1) / 2;
+  const p = (P.find(z => z.code === IGF.code) || {}), title = (IGF.title || p.type || 'Triko').trim();
+  // başlık (el yazısı)
+  let y = 150; const tf = fit(title, X1 - X0, 104, f => `400 ${f}px ${SC}`);
+  x.save(); x.shadowColor = dark ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.6)'; x.shadowBlur = 12; T(title, CX, y, `400 ${tf}px ${SC}`, ink, 'center'); x.restore();
+  y += 48; T('Kod ' + IGF.code, CX, y, `600 24px ${F}`, sub, 'center');
+  // beden
+  if (IGF.sizes.length) { y += 66; const s = 'Beden : ' + IGF.sizes.join('-'); T(s, CX, y, `600 ${fit(s, X1 - X0, 36, f => `600 ${f}px ${F}`)}px ${F}`, ink, 'center'); }
+  y += 34; x.fillStyle = dark ? 'rgba(244,239,230,.55)' : 'rgba(31,35,40,.5)'; x.fillRect(X0 + 10, y, X1 - X0 - 10, 2);
+  // renkler: noktalar
+  const cols = IGF.colors.slice(0, 15); y += 62;
+  if (cols.length) { const lw = T('Renkler :', X0 + 10, y, `600 34px ${F}`, ink), r = 18, st = 46, sx0 = X0 + 10 + lw + 22, per = Math.max(1, Math.floor((X1 - sx0 + st - 2 * r) / st));
+    cols.forEach((cn, i) => { const cx = sx0 + r + (i % per) * st, cy = y - 12 + Math.floor(i / per) * st;
+      x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = hexOf(cn); x.fill(); x.lineWidth = 2; x.strokeStyle = dark ? 'rgba(244,239,230,.8)' : 'rgba(0,0,0,.18)'; x.stroke(); });
+    y += Math.floor((cols.length - 1) / per) * st; }
+  // renk detay kutuları: toplu fotoğrafın ızgara hücrelerinden yaka kısmı
+  if (group) { const [gc, gr] = igGrid2(), cells = [];
+    for (let r = 0; r < gr; r++) for (let q = 0; q < gc; q++) cells.push([q, r]);
+    const top = y + 56, bot = H - 44, gap = 22, maxN = Math.min(cells.length, IGF.boxes || 4), s = Math.min(236, (bot - top - gap * (maxN - 1)) / maxN), n = Math.max(1, Math.min(maxN, Math.floor((bot - top + gap) / (s + gap))));
+    const used = cells.slice(0, n), tot = n * s + (n - 1) * gap; let by = top + (bot - top - tot) / 2; const bx = X1 - s;
+    for (const [q, r] of used) { const cw = group.width / gc, ch = group.height / gr, side = Math.min(cw, ch) * .6, sx = q * cw + (cw - side) / 2, sy = r * ch + ch * .06;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 10; x.fillStyle = '#fff'; rr(x, bx - 5, by - 5, s + 10, s + 10, 24); x.fill(); x.restore();
+      x.save(); rr(x, bx, by, s, s, 20); x.clip(); x.drawImage(group, sx, Math.min(sy, group.height - side), side, side, bx, by, s, s); x.restore(); by += s + gap; } }
+  // logo + iletişim: sol alt köşede krem etiket
+  if (logo || S.ig.contact) { let lx = 32; const ly = H - 32 - 72;
+    const lw = logo ? Math.min(240, logo.width * 44 / logo.height) : 0; x.font = `700 24px ${F}`; const cw = S.ig.contact ? x.measureText(S.ig.contact).width : 0;
+    const bw = 40 + lw + (lw && cw ? 24 : 0) + cw; x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 18; x.fillStyle = 'rgba(250,246,239,.94)'; rr(x, lx, ly, Math.min(bw, 600), 72, 36); x.fill(); x.restore();
+    lx += 20; if (logo) { x.drawImage(logo, lx, ly + 14, lw, 44); lx += lw + 24; }
+    if (cw) T(S.ig.contact, lx, ly + 45, `700 ${fit(S.ig.contact, 600 - (lx - 32) - 20, 24, f => `700 ${f}px ${F}`)}px ${F}`, '#1f2328'); }
+  return c.toDataURL('image/jpeg', .92);
+}
 function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 function igOut() {
   const langs = Object.keys(LANGS).filter(l => S.ig.langs[l]); if (!langs.includes(IGF.lang)) IGF.lang = langs[0] || 'tr';
@@ -741,7 +865,7 @@ function vAyar() {
    <div class="bar"><button class="btn p" onclick="exportAll()">💾 Yedeği indir</button><label class="btn" style="color:var(--ink)">📂 Yedekten yükle<input type="file" accept=".json,application/json" hidden onchange="importAll(this)"></label><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button><button class="btn" onclick="exportSales()">⬇️ Satışlar (Excel)</button></div>
    <h4>Eski kayıtları aktar</h4><div class="hint" style="margin-bottom:8px">v0.2'de bu cihaza girilen ürün, fotoğraf, stok geçmişi ve satışları veritabanına taşır. Her cihazda bir kez basman yeter.</div><button class="btn a" onclick="migrateLocal()">⬆️ Bu cihazdaki eski verileri veritabanına aktar</button>`;
   if (setTab === 'hesap') o = `<div class="hint">Giriş: <b>${esc(ME.u)}</b> · ${esc(ME.email)}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="setPw()">🔑 Şifremi değiştir</button><button class="btn" onclick="exportCSV()">⬇️ Stok listesi (Excel)</button></div>`;
-  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.5.7 · Byctech</div>`;
+  $('#main').innerHTML = `<div class="seg">${Object.entries(T).map(([k, t]) => `<button class="${k === setTab ? 'on' : ''}" onclick="setTab='${k}';vAyar()">${t}</button>`).join('')}</div><div class="card set">${o}</div><div class="hint" style="text-align:center">${esc(S.brand.name)} · v0.7 · Byctech</div>`;
 }
 function get(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
 function put(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; saveS(); }
